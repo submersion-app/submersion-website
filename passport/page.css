@@ -137,6 +137,11 @@
   letter-spacing: 0.5px;
 }
 
+/* The name has no length cap, so a long single word wraps inside the card. */
+#name {
+  overflow-wrap: anywhere;
+}
+
 .alert .alert-value {
   margin: 0;
   color: var(--text);
@@ -144,6 +149,13 @@
   font-weight: 700;
   line-height: 1.3;
   overflow-wrap: anywhere;
+}
+
+/* A diver may write allergies, medications or notes one per line; keep the
+   lines, so one condition never runs into the next. */
+.alert .alert-value,
+#details dd {
+  white-space: pre-line;
 }
 
 .contact + .contact {

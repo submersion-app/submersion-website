@@ -10,8 +10,9 @@ const example =
   "&in=DAN&ip=1234567&il=%2B19196849111";
 
 // Every element the renderer reaches for by id, in the order e.html holds
-// them: the order of the tag's text record.
+// them: the fallback note, then the order of the tag's text record.
 const PAGE_IDS = [
+  "fallback",
   "tag",
   "name",
   "born",
@@ -45,6 +46,8 @@ function fakeDocument() {
     },
   });
   const byId = Object.fromEntries(PAGE_IDS.map((i) => [i, element()]));
+  // As in e.html, the fallback note shows until the page is ready.
+  byId.fallback.hidden = false;
   return {
     title: "Emergency info - Submersion",
     byId,
@@ -76,6 +79,19 @@ const rows = (doc) => {
   for (let i = 0; i < cells.length; i += 2) pairs.push([cells[i], cells[i + 1]]);
   return pairs;
 };
+
+test("every state hides the fallback note", () => {
+  for (const query of ["", "x", "n=Sam", example]) {
+    assert.equal(render(query).byId.fallback.hidden, true, query);
+  }
+});
+
+test("e.html shows the fallback note before any script runs", () => {
+  const html = readFileSync(new URL("../e.html", import.meta.url), "utf8");
+  const note = html.match(/<p [^>]*id="fallback"[^>]*>/)[0];
+  assert.doesNotMatch(note, /\bhidden\b/);
+  assert.match(html, /an NFC reader app shows them/);
+});
 
 test("no tag shows what an emergency tag is", () => {
   const doc = render("");
@@ -124,8 +140,22 @@ test("the documented example shows every detail, in the text record's order", ()
   assert.equal(doc.byId.trimmed.hidden, true);
 });
 
-test("the page title stays generic, so the name stays out of history", () => {
+test("the page title stays generic, so the name is not the tab's label", () => {
   assert.equal(render(example).title, "Emergency info - Submersion");
+});
+
+test("a value written over several lines keeps its lines on the page", () => {
+  const doc = render("n=Sam&al=Penicillin%0ALatex&mn=Asthma%0AType+1+diabetes");
+  assert.equal(doc.byId.allergies.textContent, "Penicillin\nLatex");
+  assert.deepEqual(rows(doc), [["Medical notes", "Asthma\nType 1 diabetes"]]);
+  // textContent keeps the line breaks; page.css has the page show them.
+  const css = readFileSync(new URL("../passport/page.css", import.meta.url), "utf8");
+  assert.match(css, /\.alert \.alert-value,\s*#details dd\s*\{\s*white-space: pre-line;/);
+});
+
+test("a long name wraps inside the card", () => {
+  const css = readFileSync(new URL("../passport/page.css", import.meta.url), "utf8");
+  assert.match(css, /#name\s*\{\s*overflow-wrap: anywhere;/);
 });
 
 test("phone numbers are tel: links", () => {
@@ -197,6 +227,18 @@ test("e.html keeps the details out of the referrer, search and other hosts", () 
   assert.match(html, /<title>Emergency info - Submersion<\/title>/);
 });
 
+test("e.html loads nothing from another host, so it never waits on one", () => {
+  const html = readFileSync(new URL("../e.html", import.meta.url), "utf8");
+  const head = html.slice(0, html.indexOf("</head>"));
+  assert.doesNotMatch(head, /<(?:link|script)[^>]*(?:href|src)="https?:/);
+  const csp = head.match(/http-equiv="Content-Security-Policy"\s+content="([^"]*)"/)[1];
+  assert.doesNotMatch(csp, /https?:/);
+  assert.match(csp, /font-src 'none'/);
+  for (const tag of html.match(/<script[^>]*>/g)) {
+    assert.doesNotMatch(tag, /src="https?:/);
+  }
+});
+
 test("the readable tag offers no app and no store: the reader is helping the diver", () => {
   const html = readFileSync(new URL("../e.html", import.meta.url), "utf8");
   const tag = html.slice(html.indexOf('id="tag"'), html.indexOf('id="invalid"'));
@@ -206,9 +248,33 @@ test("the readable tag offers no app and no store: the reader is helping the div
   assert.match(info, /href="\/#download">Get Submersion</);
 });
 
+// Every module the page loads: e-page.js and everything it imports, followed
+// through each relative import, so a module added later is checked too.
+function pageModules() {
+  const seen = new Set();
+  const visit = (url) => {
+    if (seen.has(url.href)) return;
+    seen.add(url.href);
+    const source = readFileSync(url, "utf8");
+    for (const [, path] of source.matchAll(/^\s*import\b[^"']*["'](\.{1,2}\/[^"']+)["']/gm)) {
+      visit(new URL(path, url));
+    }
+  };
+  visit(new URL("../passport/e-page.js", import.meta.url));
+  return [...seen].map((href) => new URL(href));
+}
+
+test("the page loads the modules this test checks", () => {
+  const names = pageModules().map((url) => url.pathname.split("/").pop());
+  for (const name of ["e-page.js", "emergency-render.js", "emergency-tag.js", "display.js", "render.js", "tag.js"]) {
+    assert.ok(names.includes(name), name);
+  }
+});
+
 test("the page's scripts send, store and inject nothing", () => {
-  for (const file of ["e-page.js", "emergency-render.js", "emergency-tag.js"]) {
-    const source = readFileSync(new URL(`../passport/${file}`, import.meta.url), "utf8");
+  for (const url of pageModules()) {
+    const file = url.pathname.split("/").pop();
+    const source = readFileSync(url, "utf8");
     for (const word of ["fetch(", "XMLHttpRequest", "sendBeacon", "localStorage", "sessionStorage", "innerHTML", "WebSocket", "indexedDB", "document.cookie"]) {
       assert.equal(source.includes(word), false, `${file} uses ${word}`);
     }

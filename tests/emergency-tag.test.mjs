@@ -121,3 +121,38 @@ test("a phone number dials without its punctuation, and other text does not dial
   const tag = parseEmergencyTag("n=Sam&c1=Alex&p1=ask+the+boat");
   assert.deepEqual(tag.contacts[0].phone, { display: "ask the boat", dial: null });
 });
+
+test("a bracketed 0 after the country code is not dialled", () => {
+  assert.equal(dialableNumber("+44 (0)20 7946 0000"), "+442079460000");
+  assert.equal(dialableNumber("+49(0)30 1234567"), "+49301234567");
+  assert.equal(dialableNumber("+61 ( 0 ) 412 345 678"), "+61412345678");
+  // Without a country code the 0 is part of the number as written.
+  assert.equal(dialableNumber("(020) 7946 0000"), "02079460000");
+  assert.equal(dialableNumber("(0)20 7946 0000"), "02079460000");
+  const tag = parseEmergencyTag("n=Sam&p1=%2B44+%280%2920+7946+0000");
+  assert.deepEqual(tag.contacts[0].phone, {
+    display: "+44 (0)20 7946 0000",
+    dial: "+442079460000",
+  });
+});
+
+test("a copied number's dashes and direction marks do not stop it dialling", () => {
+  assert.equal(dialableNumber("\u202a+1 (555) 123-4567\u202c"), "+15551234567");
+  assert.equal(dialableNumber("\u200e+44 20 7946 0000"), "+442079460000");
+  assert.equal(dialableNumber("+1 555\u2011123\u20114567"), "+15551234567");
+  assert.equal(dialableNumber("+1 555\u2013123\u20134567"), "+15551234567");
+  assert.equal(dialableNumber("\u2066ask the boat\u2069"), null);
+});
+
+test("a year of birth still to come reads as missing", () => {
+  const thisYear = new Date().getFullYear();
+  assert.equal(parseEmergencyTag(`n=Sam&y=${thisYear}`).birthYear, thisYear);
+  assert.equal(parseEmergencyTag(`n=Sam&y=${thisYear + 1}`).birthYear, null);
+  assert.equal(parseEmergencyTag("n=Sam&y=2999").birthYear, null);
+});
+
+test("a value written over several lines keeps its line breaks", () => {
+  const tag = parseEmergencyTag("n=Sam&al=Penicillin%0ALatex&mn=Asthma%0AType+1+diabetes");
+  assert.equal(tag.allergies, "Penicillin\nLatex");
+  assert.equal(tag.medicalNotes, "Asthma\nType 1 diabetes");
+});

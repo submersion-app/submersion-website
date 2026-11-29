@@ -14,8 +14,16 @@ export const EMERGENCY_FORMAT = 1;
 const YEAR = /^\d{4}$/;
 const EARLIEST_YEAR = 1900;
 
-// The characters a phone number may be written with besides its digits.
-const PHONE_PUNCTUATION = /[\s().\-/]/g;
+// The characters a phone number may be written with besides its digits:
+// spaces, brackets, dots, slashes and every kind of dash (a copied number
+// can carry a non-breaking hyphen or an en dash).
+const PHONE_PUNCTUATION = /[\s().\-/\u2010-\u2015\u2212]/g;
+// The invisible direction marks a number can carry when it is copied from
+// another app; they show as nothing, so they are dropped before anything else.
+const DIRECTION_MARKS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+// "+44 (0)20 ...": the bracketed 0 after a country code is the trunk prefix,
+// dialled only from inside that country, so a call from anywhere leaves it out.
+const TRUNK_ZERO = /^(\+\d{1,4})\s*\(\s*0\s*\)/;
 const DIALABLE = /^\+?\d{3,}$/;
 
 // Splits a query string into a map of keys to values: "+" is a space, the
@@ -44,19 +52,24 @@ function text(value) {
   return trimmed === "" ? null : trimmed;
 }
 
-// A four-digit year from 1900 on, or null.
-export function parseBirthYear(value) {
+// A four-digit year from 1900 to this year, or null: a year still to come is
+// no year of birth.
+export function parseBirthYear(value, thisYear = new Date().getFullYear()) {
   if (value == null || !YEAR.test(value)) return null;
   const year = parseInteger(value);
-  return year >= EARLIEST_YEAR ? year : null;
+  return year >= EARLIEST_YEAR && year <= thisYear ? year : null;
 }
 
 // The number a tel: link dials, or null when the text is no phone number:
-// the digits and a leading +, with spaces, brackets, dots, dashes and
-// slashes dropped.
+// the digits and a leading +, without direction marks, a "(0)" trunk prefix
+// after the country code, or spaces, brackets, dots, dashes and slashes.
 export function dialableNumber(phone) {
   if (phone == null) return null;
-  const compact = phone.replace(PHONE_PUNCTUATION, "");
+  const compact = phone
+    .replace(DIRECTION_MARKS, "")
+    .trim()
+    .replace(TRUNK_ZERO, "$1")
+    .replace(PHONE_PUNCTUATION, "");
   return DIALABLE.test(compact) ? compact : null;
 }
 

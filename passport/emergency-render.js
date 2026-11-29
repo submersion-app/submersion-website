@@ -4,7 +4,9 @@
 // The details stay in the browser: every value goes onto the page as text,
 // and nothing here sends, stores or puts them in a URL other than the tel:
 // links the reader taps to call. The page title stays generic, so the
-// diver's name does not land in the browser's history list.
+// diver's name is not the tab's label or the title a history list shows.
+// The browser still records the visit's full URL, details included, as it
+// does for any link it opens.
 import { parseEmergencyTag } from "./emergency-tag.js";
 import { formatDate } from "./display.js";
 import { appendRows } from "./render.js";
@@ -54,7 +56,10 @@ export function detailRows(tag) {
 
 export function renderEmergencyTagPage({ doc, query, locale }) {
   const byId = (id) => doc.getElementById(id);
+  // e.html shows a fallback note until a state is ready, so a reader still
+  // gets a word if the scripts never run or fail on the way.
   const show = (id) => {
+    byId("fallback").hidden = true;
     byId(id).hidden = false;
   };
 

@@ -7,10 +7,12 @@
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
     <!-- The details in the fragment stay in the browser: the page may load
-         its own files and the fonts, and may not open any other connection. -->
+         its own files and may not open any other connection. It loads no web
+         fonts either, so it never waits on another host before it shows the
+         details; card.css falls back to the phone's own fonts. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; form-action 'none'; base-uri 'none'"
+      content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; font-src 'none'; img-src 'self'; form-action 'none'; base-uri 'none'"
     />
 
     <title>Emergency info - Submersion</title>
@@ -20,12 +22,6 @@
     />
 
     <link rel="icon" type="image/png" href="/assets/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="/assets/card.css" />
     <link rel="stylesheet" href="/passport/page.css" />
   </head>
@@ -37,6 +33,13 @@
           <img src="/assets/brand/lockup-light.png" alt="Submersion: Dive safe. Log everything." width="185" height="64" decoding="async" />
         </picture>
       </div>
+
+      <!-- Shown until a state below is ready, and left in place when the
+           page's scripts do not run or fail to load, so the reader is never
+           left with an empty card. -->
+      <p class="lead" id="fallback">
+        Reading the tag. If no details show, tap the tag again. If the tag also holds the details as text, an NFC reader app shows them.
+      </p>
 
       <!-- State: a readable tag. The sections follow the tag's text record,
            so what a responder needs comes first. -->
