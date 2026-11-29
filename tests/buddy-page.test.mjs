@@ -12,6 +12,30 @@ test("b.html runs only its own page script", () => {
   assert.deepEqual(scripts, ['<script type="module" src="/passport/b-page.js">']);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(html, /javascript:/i);
+  // Ways to load or send from elsewhere without a script tag.
+  assert.doesNotMatch(html, /<(?:base|iframe|frame|object|embed|form)\b/i);
+  assert.doesNotMatch(html, /rel="(?:modulepreload|prefetch|prerender)"/i);
+});
+
+// The policy is what the browser enforces, so a script that slipped past the
+// checks here still could not send the card anywhere.
+test("b.html sets a policy that lets it send nothing", () => {
+  const meta = /<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"/.exec(html);
+  assert.ok(meta, "Content-Security-Policy meta");
+  // A policy in a meta tag covers only what comes after it.
+  assert.ok(meta.index < html.search(/<link\b|<script\b/), "policy before every link and script");
+  const policy = new Map(
+    meta[1].split(";").map((part) => {
+      const [name, ...values] = part.trim().split(/\s+/);
+      return [name, values.join(" ")];
+    }),
+  );
+  assert.equal(policy.get("default-src"), "'none'");
+  assert.equal(policy.get("script-src"), "'self'");
+  assert.equal(policy.get("base-uri"), "'none'");
+  assert.equal(policy.get("form-action"), "'none'");
+  // connect-src falls back to default-src: no fetch, beacon or socket.
+  assert.equal(policy.has("connect-src"), false);
 });
 
 test("b.html stays out of search results and sends no referrer", () => {
@@ -19,15 +43,64 @@ test("b.html stays out of search results and sends no referrer", () => {
   assert.match(html, /<meta name="referrer" content="no-referrer" \/>/);
 });
 
-test("b.html offers the app on both stores", () => {
-  assert.match(html, /href="https:\/\/apps\.apple\.com\/us\/app\/submersion-dive-log\/id6757456915"/);
-  assert.match(html, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=app\.submersion"/);
-  assert.match(html, /href="\/#download"/);
+// The section with this id, up to the next section or the footer.
+const section = (id) => new RegExp(`<section id="${id}"[\\s\\S]*?</section>`).exec(html)?.[0] ?? "";
+
+test("b.html offers the app on both stores, for a card and a damaged link", () => {
+  for (const id of ["card", "invalid"]) {
+    const part = section(id);
+    assert.match(part, /href="https:\/\/apps\.apple\.com\/us\/app\/submersion-dive-log\/id6757456915"/, id);
+    assert.match(part, /href="https:\/\/play\.google\.com\/store\/apps\/details\?id=app\.submersion"/, id);
+    assert.match(part, /href="\/#download"/, id);
+  }
+  assert.match(section("info"), /href="\/#download"/);
 });
 
+// Every module the page loads: b-page.js and what it imports, all the way
+// down, so a send added to a shared module (tag.js, display.js) is caught.
+function pageModules(entry) {
+  const seen = new Map();
+  const visit = (url) => {
+    if (seen.has(url.href)) return;
+    const js = readFileSync(url, "utf8");
+    seen.set(url.href, js);
+    for (const [, spec] of js.matchAll(/^\s*import\b[^"']*["']([^"']+)["']/gm)) visit(new URL(spec, url));
+  };
+  visit(new URL(entry, import.meta.url));
+  return seen;
+}
+
+const SENDS = new RegExp(
+  [
+    /fetch\s*\(/,
+    /XMLHttpRequest/,
+    /sendBeacon/,
+    /WebSocket/,
+    /EventSource/,
+    /\bimport\s*\(/,
+    /new\s+Image\b/,
+    /\.src\s*=/,
+    /\bwindow\.open\b/,
+    /\blocation\s*=/,
+    /\blocation\.(?:href\s*=|assign|replace)/,
+    /postMessage/,
+    /innerHTML|outerHTML|insertAdjacentHTML|document\.write/,
+    /localStorage|sessionStorage|indexedDB|document\.cookie/,
+  ]
+    .map((r) => r.source)
+    .join("|"),
+);
+
 test("the page's scripts never send what they read anywhere", () => {
-  for (const file of ["b-page.js", "buddy-render.js", "buddy-card.js"]) {
-    const js = readFileSync(new URL(`../passport/${file}`, import.meta.url), "utf8");
-    assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|innerHTML|localStorage|sessionStorage|document\.cookie/, file);
-  }
+  const modules = pageModules("../passport/b-page.js");
+  const names = [...modules.keys()].map((href) => href.split("/").pop()).sort();
+  assert.deepEqual(names, ["b-page.js", "buddy-card.js", "buddy-render.js", "display.js", "tag.js"]);
+  for (const [href, js] of modules) assert.doesNotMatch(js, SENDS, href);
+});
+
+// A link that differs only in its fragment does not load the page again;
+// without the reload, the page would show the previous diver's card.
+test("the page reads the card again when the fragment changes", () => {
+  const js = readFileSync(new URL("../passport/b-page.js", import.meta.url), "utf8");
+  assert.match(js, /addEventListener\("hashchange", \(\) => window\.location\.reload\(\)\)/);
 });
