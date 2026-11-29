@@ -2,7 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { emailHref, phoneHref, renderBuddyCardPage } from "../passport/buddy-render.js";
+import {
+  BUDDY_PAGE_TITLE,
+  emailHref,
+  phoneHref,
+  renderBuddyCardPage,
+} from "../passport/buddy-render.js";
 
 const encode = (json) => Buffer.from(JSON.stringify(json), "utf8").toString("base64url");
 const now = new Date(Date.UTC(2026, 10, 27));
@@ -37,21 +42,27 @@ function fakeDocument() {
     append(...nodes) {
       this.children.push(...nodes);
     },
+    replaceChildren(...nodes) {
+      this.children = [...nodes];
+    },
   });
   const byId = Object.fromEntries(PAGE_IDS.map((i) => [i, element()]));
   return {
-    title: "",
+    // As in b.html.
+    title: "Buddy card - Submersion",
     byId,
     getElementById: (i) => byId[i],
     createElement: (tag) => element(tag),
   };
 }
 
-function render(fragment) {
-  const doc = fakeDocument();
+function render(fragment, doc = fakeDocument()) {
   renderBuddyCardPage({ doc, fragment, locale: "en-US", now });
   return doc;
 }
+
+const STATES = ["card", "invalid", "info"];
+const shown = (doc) => STATES.filter((id) => !doc.byId[id].hidden);
 
 const cellText = (c) => (c.children.length ? c.children[0].textContent : c.textContent);
 const rows = (doc) => {
@@ -62,6 +73,40 @@ const rows = (doc) => {
 };
 
 const certs = (doc) => doc.byId.certList.children.map((li) => li.children.map((c) => c.textContent));
+
+test("rendering another card on the same page leaves nothing of the first", () => {
+  const doc = render(example);
+  render(encode({ v: 1, i: "e5f6a7b8", n: "Jo Second", d: 12 }), doc);
+  assert.deepEqual(shown(doc), ["card"]);
+  assert.equal(doc.byId.title.textContent, "Jo Second");
+  assert.equal(doc.title, "Jo Second - Submersion");
+  assert.deepEqual(rows(doc), [["Dives", "12"]]);
+  assert.deepEqual(certs(doc), []);
+  assert.equal(doc.byId.certs.hidden, true);
+});
+
+test("a card rendered twice lists its rows and certifications once", () => {
+  const doc = render(example);
+  render(example, doc);
+  assert.equal(rows(doc).length, 6);
+  assert.equal(certs(doc).length, 2);
+});
+
+test("each state replaces the one before it, and the title goes back", () => {
+  const doc = render(example);
+  render("not-a-card", doc);
+  assert.deepEqual(shown(doc), ["invalid"]);
+  assert.equal(doc.title, "Buddy card - Submersion");
+  render(example, doc);
+  render("", doc);
+  assert.deepEqual(shown(doc), ["info"]);
+  assert.equal(doc.title, "Buddy card - Submersion");
+});
+
+test("the title the page goes back to is b.html's own", () => {
+  const html = readFileSync(new URL("../b.html", import.meta.url), "utf8");
+  assert.match(html, new RegExp(`<title>${BUDDY_PAGE_TITLE}</title>`));
+});
 
 test("no card shows what a buddy card is", () => {
   const doc = render("");
