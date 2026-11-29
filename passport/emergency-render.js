@@ -63,6 +63,12 @@ export function renderEmergencyTagPage({ doc, query, locale }) {
     byId(id).hidden = false;
   };
 
+  // The page may already show a tag: another tag's link opened in this tab
+  // changes only the fragment, and the page renders it in place. Clear every
+  // state and every list first, so nothing of the previous diver remains.
+  for (const id of ["tag", "invalid", "info"]) byId(id).hidden = true;
+  for (const id of ["contacts", "insurance", "details"]) byId(id).replaceChildren();
+
   if (query === "") {
     show("info");
     return;

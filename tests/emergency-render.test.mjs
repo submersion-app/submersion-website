@@ -41,6 +41,9 @@ function fakeDocument() {
     append(...nodes) {
       this.children.push(...nodes);
     },
+    replaceChildren(...nodes) {
+      this.children = [...nodes];
+    },
     set innerHTML(_) {
       throw new Error("innerHTML is never used");
     },
@@ -56,11 +59,13 @@ function fakeDocument() {
   };
 }
 
-function render(query) {
-  const doc = fakeDocument();
+function render(query, doc = fakeDocument()) {
   renderEmergencyTagPage({ doc, query, locale: "en-US" });
   return doc;
 }
+
+const STATES = ["tag", "invalid", "info"];
+const shown = (doc) => STATES.filter((id) => !doc.byId[id].hidden);
 
 // Every element under a node, depth first, in page order.
 function flatten(node) {
@@ -79,6 +84,46 @@ const rows = (doc) => {
   for (let i = 0; i < cells.length; i += 2) pairs.push([cells[i], cells[i + 1]]);
   return pairs;
 };
+
+test("rendering another tag on the same page leaves nothing of the first", () => {
+  const doc = render(example);
+  render("n=Jo+Second&al=None", doc);
+  assert.deepEqual(shown(doc), ["tag"]);
+  assert.equal(doc.byId.name.textContent, "Jo Second");
+  assert.equal(doc.byId.allergies.textContent, "None");
+  assert.equal(doc.byId.born.hidden, true);
+  for (const id of ["contacts", "insurance", "details"]) {
+    assert.deepEqual(doc.byId[id].children, [], id);
+  }
+  for (const id of ["contactsBlock", "insuranceBlock", "details"]) {
+    assert.equal(doc.byId[id].hidden, true, id);
+  }
+  assert.equal(doc.byId.written.textContent, "Written by the diver.");
+});
+
+test("a tag rendered twice shows its contacts and rows once", () => {
+  const doc = render(example);
+  render(example, doc);
+  assert.deepEqual(texts(doc.byId.contacts), ["Alex Diver (Partner)", "Call +15551234567"]);
+  assert.equal(rows(doc).length, 3);
+});
+
+test("each state replaces the one before it on the same page", () => {
+  const doc = render(example);
+  render("x", doc);
+  assert.deepEqual(shown(doc), ["invalid"]);
+  render("", doc);
+  assert.deepEqual(shown(doc), ["info"]);
+  render("n=Sam", doc);
+  assert.deepEqual(shown(doc), ["tag"]);
+  assert.equal(doc.byId.fallback.hidden, true);
+});
+
+test("the page renders a fragment change in place, without a reload", () => {
+  const js = readFileSync(new URL("../passport/e-page.js", import.meta.url), "utf8");
+  assert.match(js, /addEventListener\("hashchange", render\)/);
+  assert.doesNotMatch(js, /reload\(/);
+});
 
 test("every state hides the fallback note", () => {
   for (const query of ["", "x", "n=Sam", example]) {

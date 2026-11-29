@@ -3,13 +3,18 @@
 // and this page only reads it: no request, no storage, no other URL.
 import { renderEmergencyTagPage } from "./emergency-render.js";
 
-// Another tag's link opened in this tab differs only in its fragment, which
-// a browser follows without loading the page again. Reload, so the page never
-// shows one diver's details under another diver's link.
-window.addEventListener("hashchange", () => window.location.reload());
+function render() {
+  renderEmergencyTagPage({
+    doc: document,
+    query: window.location.hash.slice(1),
+    locale: navigator.language || "en",
+  });
+}
 
-renderEmergencyTagPage({
-  doc: document,
-  query: window.location.hash.slice(1),
-  locale: navigator.language || "en",
-});
+// Another tag's link opened in this tab differs only in its fragment, which
+// a browser follows without loading the page again. Render it in place: the
+// renderer clears the previous diver first, and a reader who has lost signal
+// since the page loaded still sees the new tag, which a reload would not show.
+window.addEventListener("hashchange", render);
+
+render();

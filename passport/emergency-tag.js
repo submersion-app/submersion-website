@@ -21,9 +21,10 @@ const PHONE_PUNCTUATION = /[\s().\-/\u2010-\u2015\u2212]/g;
 // The invisible direction marks a number can carry when it is copied from
 // another app; they show as nothing, so they are dropped before anything else.
 const DIRECTION_MARKS = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
-// "+44 (0)20 ...": the bracketed 0 after a country code is the trunk prefix,
-// dialled only from inside that country, so a call from anywhere leaves it out.
-const TRUNK_ZERO = /^(\+\d{1,4})\s*\(\s*0\s*\)/;
+// "+44 (0)20 ..." or "0044 (0)20 ...": the bracketed 0 after a country code,
+// written with + or the 00 international prefix, is the trunk prefix, dialled
+// only from inside that country, so a call from anywhere leaves it out.
+const TRUNK_ZERO = /^((?:\+|00)\d{1,4})\s*\(\s*0\s*\)/;
 const DIALABLE = /^\+?\d{3,}$/;
 
 // Splits a query string into a map of keys to values: "+" is a space, the
