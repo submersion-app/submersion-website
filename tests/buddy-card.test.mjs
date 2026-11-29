@@ -114,6 +114,48 @@ test("skips certifications without an agency and a name, and keeps at most 50", 
   assert.equal(parse({ v: 1, i: "x", n: "Sam", c: "OW" }).certs.length, 0);
 });
 
+// What decodeLink reads beyond what encodeLink writes, checked against the
+// app's Dart decoder: Dart's base64Url.decode takes both alphabets and "="
+// padding, refuses a last character with stray low bits, reads 118.0 and
+// 2e3 as doubles (never an int field), and trims U+0085.
+test("reads padded and standard-alphabet payloads, as the app does", () => {
+  // 28 bytes of JSON: standard base64 with a "/" and "==" padding.
+  const json = { v: 1, i: "x", n: "Sam?>>" };
+  const standard = Buffer.from(JSON.stringify(json), "utf8").toString("base64");
+  assert.match(standard, /\/.*==$/);
+  assert.equal(parseBuddyCard(standard, now).name, "Sam?>>");
+  assert.equal(parseBuddyCard(`${encode(json)}==`, now).name, "Sam?>>");
+});
+
+test("refuses base64 the app refuses", () => {
+  const good = encode({ v: 1, i: "x", n: "Sam" });
+  // Padding after a full group, inside the text, or one character short.
+  for (const payload of [`${good}====`, "ab=c", "a=", "abcd=", "ab%3D"]) {
+    assert.equal(parseBuddyCard(payload, now).ok, false, payload);
+  }
+  // "ab" leaves low bits set in "b", which Dart refuses and atob ignores.
+  assert.equal(parseBuddyCard("eyJ2IjoxLCJpIjoieCIsIm4iOiJTYW0ifb", now).ok, false);
+});
+
+test("drops numbers written with a fraction or exponent, as the app does", () => {
+  const raw = (text) => Buffer.from(text, "utf8").toString("base64url");
+  const card = parseBuddyCard(raw('{"v":2.0,"i":"x","n":"Sam","d":118.0,"f":2.016e3,"t":1.0}'), now);
+  assert.equal(card.ok, true);
+  assert.equal(card.format, BUDDY_CARD_FORMAT);
+  assert.equal(card.newerFormat, false);
+  assert.equal(card.dives, null);
+  assert.equal(card.since, null);
+  // Dart's 1.0 == 1 is true, so a trimmed flag of 1.0 still counts.
+  assert.equal(card.trimmed, true);
+});
+
+test("trims U+0085 as Dart does", () => {
+  assert.equal(parse({ v: 1, i: "x", n: "\u0085" }).ok, false);
+  assert.equal(parse({ v: 1, i: "\u0085", n: "Sam" }).ok, false);
+  assert.equal(parse({ v: 1, i: "x", n: "\u0085Sam\u0085", p: "\u0085" }).name, "Sam");
+  assert.equal(parse({ v: 1, i: "x", n: "Sam", p: "\u0085" }).phone, null);
+});
+
 test("ignores a photo, which a link never carries", () => {
   assert.equal("photo" in parse({ v: 1, i: "x", n: "Sam", ph: "AAAA" }), false);
 });
