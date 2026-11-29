@@ -114,9 +114,11 @@ test("the page's scripts never send what they read anywhere", () => {
   for (const [href, js] of modules) assert.doesNotMatch(js, SENDS, href);
 });
 
-// A link that differs only in its fragment does not load the page again;
-// without the reload, the page would show the previous diver's card.
-test("the page reads the card again when the fragment changes", () => {
+// A link that differs only in its fragment does not load the page again, so
+// the page renders the new card in place; a reload would fail for a reader
+// who has lost signal since the page loaded.
+test("the page reads the card again when the fragment changes, without a reload", () => {
   const js = readFileSync(new URL("../passport/b-page.js", import.meta.url), "utf8");
-  assert.match(js, /addEventListener\("hashchange", \(\) => window\.location\.reload\(\)\)/);
+  assert.match(js, /addEventListener\("hashchange", render\)/);
+  assert.doesNotMatch(js, /reload\(/);
 });

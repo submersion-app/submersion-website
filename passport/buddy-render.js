@@ -100,10 +100,20 @@ export function certLines(cert, locale) {
   return [`${cert.agency} ${cert.name}`, ...(details.length ? [details.join(" · ")] : [])];
 }
 
+// b.html's own title, which the page goes back to when it shows no card.
+export const BUDDY_PAGE_TITLE = "Buddy card - Submersion";
+
 export function renderBuddyCardPage({ doc, fragment, locale, now }) {
   const show = (id) => {
     doc.getElementById(id).hidden = false;
   };
+
+  // The page may already show a card: another card's link opened in this tab
+  // changes only the fragment, and the page renders it in place. Clear every
+  // state, list and the title first, so nothing of the previous diver remains.
+  for (const id of ["card", "invalid", "info"]) doc.getElementById(id).hidden = true;
+  for (const id of ["spec", "certList"]) doc.getElementById(id).replaceChildren();
+  doc.title = BUDDY_PAGE_TITLE;
 
   if (fragment === "") {
     show("info");

@@ -3,14 +3,20 @@
 // sends it anywhere.
 import { renderBuddyCardPage } from "./buddy-render.js";
 
-renderBuddyCardPage({
-  doc: document,
-  fragment: window.location.hash.slice(1),
-  locale: navigator.language || "en",
-  now: new Date(),
-});
+function render() {
+  renderBuddyCardPage({
+    doc: document,
+    fragment: window.location.hash.slice(1),
+    locale: navigator.language || "en",
+    now: new Date(),
+  });
+}
+
+render();
 
 // A link that differs only in its fragment (pasted into the address bar, or
-// reached with Back) does not load the page again, so without this the page
-// would go on showing the previous diver's card under the new link.
-window.addEventListener("hashchange", () => window.location.reload());
+// reached with Back) does not load the page again. Render the new card in
+// place: the renderer clears the previous diver's card first, and a reader
+// who has lost signal since the page loaded still sees it, which a reload
+// would not show.
+window.addEventListener("hashchange", render);
