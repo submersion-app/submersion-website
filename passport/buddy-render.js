@@ -5,11 +5,13 @@ import { parseBuddyCard } from "./buddy-card.js";
 import { formatDate } from "./display.js";
 
 // One phone number as people write it: an optional leading +, then digits
-// grouped with spaces, dashes, dots or brackets (and the * and # of a
-// service code), then an optional extension. Two numbers in one field,
-// words or a vanity number like 1-800-FLOWERS are not one number a dialler
-// can take.
-const PHONE = /^(\+?[0-9*#(][0-9*#() .-]*?)(?:\s*(?:ext\.?|x)\s*([0-9]+))?$/i;
+// grouped with spaces, dashes, dots or brackets, then an optional extension.
+// Two numbers in one field, words or a vanity number like 1-800-FLOWERS are
+// not one number a dialler can take. Nor is anything with * or #: those make
+// dialler control codes (**21*<number># forwards every call), which a card
+// from a stranger must not turn into a Call link, and the iPhone refuses a
+// tel: link with them anyway.
+const PHONE = /^(\+?[0-9(][0-9() .-]*?)(?:\s*(?:ext\.?|x)\s*([0-9]+))?$/i;
 
 // A tel: link for a phone number; null when the text is not one number, so
 // it stays plain text rather than dialling digits run together. The (0) in
@@ -20,10 +22,10 @@ export function phoneHref(phone) {
   const m = PHONE.exec(phone.trim());
   if (!m) return null;
   const main = m[1].startsWith("+") ? m[1].replace(/\(\s*0\s*\)/g, "") : m[1];
-  const dial = main.replace(/[^0-9+*#]/g, "");
+  const dial = main.replace(/[^0-9+]/g, "");
   if (!/[0-9]/.test(dial)) return null;
   const extension = m[2] ? `,${m[2]}` : "";
-  return `tel:${dial.replaceAll("#", "%23")}${extension}`;
+  return `tel:${dial}${extension}`;
 }
 
 // Characters that would turn a mailto: link into more than an address

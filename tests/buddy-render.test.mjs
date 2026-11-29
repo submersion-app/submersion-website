@@ -116,8 +116,17 @@ test("phone and email are links that call and write to the diver", () => {
 test("a phone link keeps only what a dialler reads", () => {
   assert.equal(phoneHref("+1 (555) 010-0123"), "tel:+15550100123");
   assert.equal(phoneHref("555.0100"), "tel:5550100");
-  assert.equal(phoneHref("*31#"), "tel:*31%23");
   assert.equal(phoneHref("call me"), null);
+});
+
+test("a phone with * or # never becomes a dialler code link", () => {
+  // **21*<number># forwards every call on GSM networks.
+  assert.equal(phoneHref("**21*+15551234#"), null);
+  assert.equal(phoneHref("*31#"), null);
+  assert.equal(phoneHref("555 0100#"), null);
+  const doc = render(encode({ v: 1, i: "x", n: "Sam", p: "**21*+15551234#" }));
+  assert.deepEqual(rows(doc), [["Phone", "**21*+15551234#"]]);
+  assert.equal(linkIn(doc, "Phone"), undefined);
 });
 
 test("a phone link dials the number shown, never digits run together", () => {
