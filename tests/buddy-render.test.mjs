@@ -115,9 +115,23 @@ test("phone and email are links that call and write to the diver", () => {
 
 test("a phone link keeps only what a dialler reads", () => {
   assert.equal(phoneHref("+1 (555) 010-0123"), "tel:+15550100123");
-  assert.equal(phoneHref("555 0100 ext. 12"), "tel:555010012");
+  assert.equal(phoneHref("555.0100"), "tel:5550100");
   assert.equal(phoneHref("*31#"), "tel:*31%23");
   assert.equal(phoneHref("call me"), null);
+});
+
+test("a phone link dials the number shown, never digits run together", () => {
+  // The trunk 0 is dialled only from inside the country.
+  assert.equal(phoneHref("+44 (0)7700 900123"), "tel:+447700900123");
+  assert.equal(phoneHref("(0)20 7946 0000"), "tel:02079460000");
+  // An extension waits for the call to connect.
+  assert.equal(phoneHref("555 0100 ext. 12"), "tel:5550100,12");
+  assert.equal(phoneHref("+1 555 0100 x12"), "tel:+15550100,12");
+  // Not one number: stays text.
+  assert.equal(phoneHref("home 555 1234, mobile 555 5678"), null);
+  assert.equal(phoneHref("555-1234 / 555-5678"), null);
+  assert.equal(phoneHref("1-800-FLOWERS"), null);
+  assert.equal(phoneHref("+44 7700 +1 555"), null);
 });
 
 test("an email link is only made from something shaped like an address", () => {

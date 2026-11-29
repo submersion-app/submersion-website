@@ -9,3 +9,8 @@ renderBuddyCardPage({
   locale: navigator.language || "en",
   now: new Date(),
 });
+
+// A link that differs only in its fragment (pasted into the address bar, or
+// reached with Back) does not load the page again, so without this the page
+// would go on showing the previous diver's card under the new link.
+window.addEventListener("hashchange", () => window.location.reload());

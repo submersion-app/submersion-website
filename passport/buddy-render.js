@@ -4,11 +4,26 @@
 import { parseBuddyCard } from "./buddy-card.js";
 import { formatDate } from "./display.js";
 
-// A tel: link for a phone number as the diver typed it, keeping only what a
-// dialler reads; null when nothing callable is left.
+// One phone number as people write it: an optional leading +, then digits
+// grouped with spaces, dashes, dots or brackets (and the * and # of a
+// service code), then an optional extension. Two numbers in one field,
+// words or a vanity number like 1-800-FLOWERS are not one number a dialler
+// can take.
+const PHONE = /^(\+?[0-9*#(][0-9*#() .-]*?)(?:\s*(?:ext\.?|x)\s*([0-9]+))?$/i;
+
+// A tel: link for a phone number; null when the text is not one number, so
+// it stays plain text rather than dialling digits run together. The (0) in
+// "+44 (0)7700 900123" is the trunk prefix, dialled only from inside the
+// country, so it goes once there is a country code. An extension follows a
+// pause (","), which diallers wait out before sending it.
 export function phoneHref(phone) {
-  const dial = phone.replace(/[^0-9+*#]/g, "");
-  return /[0-9]/.test(dial) ? `tel:${dial.replaceAll("#", "%23")}` : null;
+  const m = PHONE.exec(phone.trim());
+  if (!m) return null;
+  const main = m[1].startsWith("+") ? m[1].replace(/\(\s*0\s*\)/g, "") : m[1];
+  const dial = main.replace(/[^0-9+*#]/g, "");
+  if (!/[0-9]/.test(dial)) return null;
+  const extension = m[2] ? `,${m[2]}` : "";
+  return `tel:${dial.replaceAll("#", "%23")}${extension}`;
 }
 
 // Characters that would turn a mailto: link into more than an address
