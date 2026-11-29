@@ -17,7 +17,8 @@ const MAX_CERTS = 50;
 
 // Both base64 alphabets, padded the way decodeLink pads them: Dart's
 // base64Url.decode reads "+" and "/" as well as "-" and "_", and takes "="
-// padding (one or two) only at the end of the last group of four.
+// padding (one or two, or each written %3D) only at the end of the last
+// group of four.
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 const PADDED = /^(?:[A-Za-z0-9_+/-]{4})*(?:[A-Za-z0-9_+/-]{2}==|[A-Za-z0-9_+/-]{3}=)?$/;
 
@@ -32,25 +33,34 @@ function cleanTail(padded) {
   return spare === undefined || (sextet(data.at(-1)) & spare) === 0;
 }
 
-// A JSON number written with a fraction or an exponent (118.0, 2e3). Dart's
-// jsonDecode reads those as doubles, which the app never takes for an int
-// field, while JSON.parse makes them integers; the reviver marks them so the
-// int checks below refuse them as the app does. A browser that does not
-// hand the reviver the source text leaves them as plain numbers.
+// A JSON number written with a fraction or an exponent (118.0, 2e3), or an
+// integer too big for Dart's 64-bit int. Dart's jsonDecode reads those as
+// doubles, which the app never takes for an int field, while JSON.parse
+// makes them integers; the reviver marks them so the int checks below refuse
+// them as the app does. A browser that does not hand the reviver the source
+// text leaves them as plain numbers.
 class JsonDouble {
   constructor(value) {
     this.value = value;
   }
 }
 
+const INT64_MIN = -(2n ** 63n);
+const INT64_MAX = 2n ** 63n - 1n;
+
 function markDoubles(key, value, context) {
-  return typeof value === "number" && /[.eE]/.test(context?.source ?? "") ? new JsonDouble(value) : value;
+  const source = context?.source;
+  if (typeof value !== "number" || source === undefined) return value;
+  if (/[.eE]/.test(source)) return new JsonDouble(value);
+  const integer = BigInt(source);
+  return integer < INT64_MIN || integer > INT64_MAX ? new JsonDouble(value) : value;
 }
 
 // The JSON a payload carries, or null when decodeLink would not read it: not
 // base64 once padded, not UTF-8, or not JSON.
 function decodePayload(payload) {
-  const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4, "=");
+  // Padded by the raw length, as decodeLink pads it, then %3D read as "=".
+  const padded = payload.padEnd(Math.ceil(payload.length / 4) * 4, "=").replace(/%3D/gi, "=");
   if (!PADDED.test(padded) || !cleanTail(padded)) return null;
   try {
     const binary = atob(padded.replaceAll("-", "+").replaceAll("_", "/"));
@@ -64,8 +74,18 @@ function decodePayload(payload) {
 const isString = (value) => typeof value === "string";
 
 // String.trim as Dart has it: JavaScript's, plus U+0085 (NEXT LINE), the one
-// character Dart trims and JavaScript does not.
-const dartTrim = (value) => value.replace(/^[\s\u0085]+|[\s\u0085]+$/g, "");
+// character Dart trims and JavaScript does not. Walked from each end rather
+// than matched with /\s+$/, which retries every position of a long inner run
+// of spaces and would let a crafted link hang the page.
+const isDartSpace = (ch) => ch === "\u0085" || /\s/.test(ch);
+
+function dartTrim(value) {
+  let start = 0;
+  let end = value.length;
+  while (start < end && isDartSpace(value[start])) start++;
+  while (end > start && isDartSpace(value[end - 1])) end--;
+  return value.slice(start, end);
+}
 
 // Text as the app keeps it: trimmed, and absent when empty or overlong.
 function text(value) {
@@ -77,8 +97,10 @@ function text(value) {
 // A number as Dart's == sees it: a marked double compares by its value.
 const numeric = (value) => (value instanceof JsonDouble ? value.value : value);
 
+// An integer in range, or null. Adding 0 turns -0, which JSON.parse keeps
+// and Dart reads as 0, into 0, so it never shows as "-0".
 function integerIn(value, min, max) {
-  return Number.isInteger(value) && value >= min && value <= max ? value : null;
+  return Number.isInteger(value) && value >= min && value <= max ? value + 0 : null;
 }
 
 function certs(value) {

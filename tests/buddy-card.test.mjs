@@ -137,6 +137,15 @@ test("refuses base64 the app refuses", () => {
   assert.equal(parseBuddyCard("eyJ2IjoxLCJpIjoieCIsIm4iOiJTYW0ifb", now).ok, false);
 });
 
+test("reads %3D padding, as the app does", () => {
+  // 28 bytes of JSON, so its padded form ends in "==".
+  const json = { v: 1, i: "x", n: "Sam?>>" };
+  assert.equal(parseBuddyCard(`${encode(json)}%3D%3D`, now).name, "Sam?>>");
+  assert.equal(parseBuddyCard(`${encode(json)}%3d%3d`, now).name, "Sam?>>");
+  // Dart pads by the raw length, so one %3D short is too much padding.
+  assert.equal(parseBuddyCard(`${encode(json)}%3D`, now).ok, false);
+});
+
 test("drops numbers written with a fraction or exponent, as the app does", () => {
   const raw = (text) => Buffer.from(text, "utf8").toString("base64url");
   const card = parseBuddyCard(raw('{"v":2.0,"i":"x","n":"Sam","d":118.0,"f":2.016e3,"t":1.0}'), now);
@@ -147,6 +156,28 @@ test("drops numbers written with a fraction or exponent, as the app does", () =>
   assert.equal(card.since, null);
   // Dart's 1.0 == 1 is true, so a trimmed flag of 1.0 still counts.
   assert.equal(card.trimmed, true);
+});
+
+test("drops integers too big for Dart's int, as the app does", () => {
+  const raw = (text) => Buffer.from(text, "utf8").toString("base64url");
+  const big = parseBuddyCard(raw('{"v":9223372036854775808,"i":"x","n":"Sam"}'), now);
+  assert.equal(big.format, BUDDY_CARD_FORMAT);
+  assert.equal(big.newerFormat, false);
+  // The largest int Dart has is still an int.
+  assert.equal(parseBuddyCard(raw('{"v":9223372036854775807,"i":"x","n":"Sam"}'), now).newerFormat, true);
+});
+
+test("reads a dive count of -0 as 0", () => {
+  const raw = (text) => Buffer.from(text, "utf8").toString("base64url");
+  assert.ok(Object.is(parseBuddyCard(raw('{"i":"x","n":"Sam","d":-0}'), now).dives, 0));
+});
+
+test("trims a long run of spaces quickly", () => {
+  // A regex trim retries every position of the run: minutes for this size.
+  const name = `a${" ".repeat(300000)}b`;
+  const started = Date.now();
+  assert.equal(parse({ v: 1, i: "x", n: name }).ok, true);
+  assert.ok(Date.now() - started < 2000, `${Date.now() - started} ms`);
 });
 
 test("trims U+0085 as Dart does", () => {
