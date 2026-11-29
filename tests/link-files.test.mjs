@@ -26,6 +26,36 @@ test("iOS: the app handles /c, /g, /f and /b links", () => {
   );
 });
 
+test("iOS: the app never takes /e links", () => {
+  // An emergency tag's /e link is read by whoever helps the diver, usually a
+  // stranger. It must always open this site's page in the browser, never
+  // Submersion, even on a phone that has the app.
+  // iOS takes a link when the first component whose path pattern matches it
+  // is not an exclusion; in a pattern * is any run of characters and ? is any
+  // one, and a component with no "/" matches every path.
+  const claims = (component, path) => {
+    const pattern = component["/"] ?? "*";
+    const source = [...pattern]
+      .map((ch) => (ch === "*" ? ".*" : ch === "?" ? "." : ch.replace(/[.+^${}()|[\]\\]/g, "\\$&")))
+      .join("");
+    return new RegExp(`^${source}$`).test(path);
+  };
+  const { details } = read(".well-known/apple-app-site-association").applinks;
+  for (const detail of details) {
+    assert.equal(detail.paths, undefined, "the older paths list is not used");
+    for (const path of ["/e", "/e/"]) {
+      const first = detail.components.find((c) => claims(c, path));
+      assert.ok(first === undefined || first.exclude === true, `${path} is claimed by ${JSON.stringify(first)}`);
+    }
+  }
+  // The matcher itself: these patterns would all take /e.
+  for (const pattern of ["/e", "/e*", "/?", "/?*", "/*", "*"]) {
+    assert.ok(claims({ "/": pattern }, "/e"), pattern);
+  }
+  assert.ok(claims({}, "/e"), "a component with no path");
+  assert.equal(claims({ "/": "/c/*" }, "/e"), false);
+});
+
 test("iOS: only a /b link that carries a card opens the app", () => {
   // The app ignores a /b link without a card, so a bare /b stays on the
   // page, which explains buddy cards.
