@@ -3,8 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <!-- A buddy card describes a person: the page may run only its own
-         scripts and may send nothing anywhere (no connect-src, no forms, no
-         base), with styles and fonts from the site and Google Fonts. -->
+         scripts and may make no request of its own (no connect-src, forms
+         or base), loading only styles and fonts from the site and Google
+         Fonts. A policy cannot stop a navigation, so
+         tests/buddy-page.test.mjs looks for those in the scripts. -->
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'"

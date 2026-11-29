@@ -17,8 +17,10 @@ test("b.html runs only its own page script", () => {
   assert.doesNotMatch(html, /rel="(?:modulepreload|prefetch|prerender)"/i);
 });
 
-// The policy is what the browser enforces, so a script that slipped past the
-// checks here still could not send the card anywhere.
+// The policy is what the browser enforces: no fetch, beacon, socket, form or
+// script from elsewhere, so a script that slipped past the checks here still
+// could not send the card that way. It cannot stop a navigation (location,
+// window.open), which SENDS below looks for instead.
 test("b.html sets a policy that lets it send nothing", () => {
   const meta = /<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"/.exec(html);
   assert.ok(meta, "Content-Security-Policy meta");
@@ -43,7 +45,7 @@ test("b.html stays out of search results and sends no referrer", () => {
   assert.match(html, /<meta name="referrer" content="no-referrer" \/>/);
 });
 
-// The section with this id, up to the next section or the footer.
+// The section with this id, up to its closing tag.
 const section = (id) => new RegExp(`<section id="${id}"[\\s\\S]*?</section>`).exec(html)?.[0] ?? "";
 
 test("b.html offers the app on both stores, for a card and a damaged link", () => {
@@ -64,7 +66,9 @@ function pageModules(entry) {
     if (seen.has(url.href)) return;
     const js = readFileSync(url, "utf8");
     seen.set(url.href, js);
-    for (const [, spec] of js.matchAll(/^\s*import\b[^"']*["']([^"']+)["']/gm)) visit(new URL(spec, url));
+    // import ... from, export ... from, and a bare import "x".
+    const specs = /^\s*(?:import|export)\b[^"';]*?\bfrom\s*["']([^"']+)["']|^\s*import\s*["']([^"']+)["']/gm;
+    for (const [, from, bare] of js.matchAll(specs)) visit(new URL(from ?? bare, url));
   };
   visit(new URL(entry, import.meta.url));
   return seen;
