@@ -126,6 +126,9 @@ test("a bracketed 0 after the country code is not dialled", () => {
   assert.equal(dialableNumber("+44 (0)20 7946 0000"), "+442079460000");
   assert.equal(dialableNumber("+49(0)30 1234567"), "+49301234567");
   assert.equal(dialableNumber("+61 ( 0 ) 412 345 678"), "+61412345678");
+  // The same with the 00 international prefix instead of +.
+  assert.equal(dialableNumber("0044 (0)20 7946 0000"), "00442079460000");
+  assert.equal(dialableNumber("0049(0)30 1234567"), "0049301234567");
   // Without a country code the 0 is part of the number as written.
   assert.equal(dialableNumber("(020) 7946 0000"), "02079460000");
   assert.equal(dialableNumber("(0)20 7946 0000"), "02079460000");
