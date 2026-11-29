@@ -9,7 +9,7 @@
          tests/buddy-page.test.mjs looks for those in the scripts. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
@@ -44,7 +44,7 @@
       <!-- State: a readable card -->
       <section id="card" hidden>
         <div class="pill pill--ok">Buddy card</div>
-        <h1 id="title">Buddy</h1>
+        <h1 id="title" class="buddy-title">Buddy</h1>
         <p class="lead">A diver shared their buddy card with you.</p>
         <p class="note" id="newer" hidden>This card is from a newer version of Submersion. Some details may be missing.</p>
         <p class="note" id="trimmed" hidden>Some details were left out to fit the code.</p>

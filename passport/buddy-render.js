@@ -5,25 +5,36 @@ import { parseBuddyCard } from "./buddy-card.js";
 import { formatDate } from "./display.js";
 
 // One phone number as people write it: an optional leading +, then digits
-// grouped with spaces, dashes, dots or brackets, then an optional extension.
-// Two numbers in one field, words or a vanity number like 1-800-FLOWERS are
-// not one number a dialler can take. Nor is anything with * or #: those make
+// grouped with spaces, dashes, dots or brackets, then an optional extension
+// (ext, ext., extension or x). Two numbers in one field, words or a vanity
+// number like 1-800-FLOWERS are not one number a dialler can take. Nor is
+// anything with * or #: those make
 // dialler control codes (**21*<number># forwards every call), which a card
 // from a stranger must not turn into a Call link, and the iPhone refuses a
 // tel: link with them anyway.
-const PHONE = /^(\+?[0-9(][0-9() .-]*?)(?:\s*(?:ext\.?|x)\s*([0-9]+))?$/i;
+const PHONE = /^(\+?[0-9(][0-9() .-]*?)(?:\s*(?:extension|ext\.?|x)\s*([0-9]+))?$/i;
+
+// A country code with the trunk (0) written after it: "+44 (0)7700 900123".
+const TRUNK_ZERO = /^(\+\s*[0-9]{1,3})[\s.-]*\(\s*0\s*\)/;
+
+// No phone number has more than 15 digits (E.164), not counting an
+// international access code such as 00, 011 or 0011 before it.
+const MAX_DIGITS = 15;
+const ACCESS_CODE = /^(?:0011|011|00)/;
 
 // A tel: link for a phone number; null when the text is not one number, so
 // it stays plain text rather than dialling digits run together. The (0) in
 // "+44 (0)7700 900123" is the trunk prefix, dialled only from inside the
-// country, so it goes once there is a country code. An extension follows a
-// pause (","), which diallers wait out before sending it.
+// country, so it goes when it directly follows the country code; a (0)
+// further in is part of the number and is dialled. More than 15 digits is
+// two numbers written with only spaces or dashes between them. An extension
+// follows a pause (","), which diallers wait out before sending it.
 export function phoneHref(phone) {
   const m = PHONE.exec(phone.trim());
   if (!m) return null;
-  const main = m[1].startsWith("+") ? m[1].replace(/\(\s*0\s*\)/g, "") : m[1];
-  const dial = main.replace(/[^0-9+]/g, "");
-  if (!/[0-9]/.test(dial)) return null;
+  const dial = m[1].replace(TRUNK_ZERO, "$1").replace(/[^0-9+]/g, "");
+  const number = dial.startsWith("+") ? dial.slice(1) : dial.replace(ACCESS_CODE, "");
+  if (!/[0-9]/.test(number) || number.length > MAX_DIGITS) return null;
   const extension = m[2] ? `,${m[2]}` : "";
   return `tel:${dial}${extension}`;
 }

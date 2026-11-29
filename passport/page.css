@@ -22,6 +22,12 @@
   overflow-wrap: anywhere;
 }
 
+/* A buddy's name: up to 200 characters, maybe with no space to break at,
+   which would otherwise run off a phone's screen. */
+.buddy-title {
+  overflow-wrap: anywhere;
+}
+
 /* A buddy card's contact details: each label above its value, so an email
    address or phone number keeps the card's full width on a phone. */
 .spec--stacked {

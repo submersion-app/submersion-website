@@ -13,8 +13,8 @@ test("b.html runs only its own page script", () => {
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(html, /javascript:/i);
   // Ways to load or send from elsewhere without a script tag.
-  assert.doesNotMatch(html, /<(?:base|iframe|frame|object|embed|form)\b/i);
-  assert.doesNotMatch(html, /rel="(?:modulepreload|prefetch|prerender)"/i);
+  assert.doesNotMatch(html, /<(?:base|iframe|frame|object|embed|form|portal)\b/i);
+  assert.doesNotMatch(html, /rel="(?:modulepreload|prefetch|prerender|preload)"/i);
 });
 
 // The policy is what the browser enforces: no fetch, beacon, socket, form or
@@ -36,8 +36,14 @@ test("b.html sets a policy that lets it send nothing", () => {
   assert.equal(policy.get("script-src"), "'self'");
   assert.equal(policy.get("base-uri"), "'none'");
   assert.equal(policy.get("form-action"), "'none'");
-  // connect-src falls back to default-src: no fetch, beacon or socket.
-  assert.equal(policy.has("connect-src"), false);
+  // No fetch, beacon or socket.
+  assert.equal(policy.get("connect-src"), "'none'");
+});
+
+test("a long name wraps instead of running off a phone's screen", () => {
+  assert.match(html, /<h1 id="title" class="buddy-title">/);
+  const css = readFileSync(new URL("../passport/page.css", import.meta.url), "utf8");
+  assert.match(css, /\.buddy-title\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
 
 test("b.html stays out of search results and sends no referrer", () => {

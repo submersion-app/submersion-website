@@ -10,7 +10,7 @@
           { "/": "/g/*" },
           { "/": "/f", "comment": "Signed fill records" },
           { "/": "/f/*" },
-          { "/": "/b", "#": "?*", "comment": "Buddy cards, only with a card in the fragment" }
+          { "/": "/b", "#": "?*", "comment": "Buddy cards" }
         ]
       }
     ]

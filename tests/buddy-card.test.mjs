@@ -133,6 +133,10 @@ test("refuses base64 the app refuses", () => {
   for (const payload of [`${good}====`, "ab=c", "a=", "abcd=", "ab%3D"]) {
     assert.equal(parseBuddyCard(payload, now).ok, false, payload);
   }
+  // Three "=", or one followed by more text.
+  const padded = `${encode({ v: 1, i: "x", n: "Sam?>>" })}==`;
+  assert.equal(parseBuddyCard(`${padded}=`, now).ok, false);
+  assert.equal(parseBuddyCard(`${padded.slice(0, -1)}x`, now).ok, false);
   // "ab" leaves low bits set in "b", which Dart refuses and atob ignores.
   assert.equal(parseBuddyCard("eyJ2IjoxLCJpIjoieCIsIm4iOiJTYW0ifb", now).ok, false);
 });
@@ -185,6 +189,7 @@ test("trims U+0085 as Dart does", () => {
   assert.equal(parse({ v: 1, i: "\u0085", n: "Sam" }).ok, false);
   assert.equal(parse({ v: 1, i: "x", n: "\u0085Sam\u0085", p: "\u0085" }).name, "Sam");
   assert.equal(parse({ v: 1, i: "x", n: "Sam", p: "\u0085" }).phone, null);
+  assert.equal(parse({ v: 1, i: "x", n: "Sam", p: "\u0085 555 0100 \u0085" }).phone, "555 0100");
 });
 
 test("ignores a photo, which a link never carries", () => {

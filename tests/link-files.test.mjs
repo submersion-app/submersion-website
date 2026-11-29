@@ -24,8 +24,12 @@ test("iOS: the app handles /c, /g, /f and /b links", () => {
     detail.components.map((c) => c["/"]),
     ["/c", "/c/*", "/g", "/g/*", "/f", "/f/*", "/b"],
   );
-  // The app reads only https://submersion.app/b#<card>; a bare /b, or a path
-  // under it, would open the app to nothing, so those stay with b.html.
+});
+
+test("iOS: only a /b link that carries a card opens the app", () => {
+  // The app ignores a /b link without a card, so a bare /b stays on the
+  // page, which explains buddy cards.
+  const [detail] = read(".well-known/apple-app-site-association").applinks.details;
   const buddy = detail.components.find((c) => c["/"] === "/b");
   assert.equal(buddy["#"], "?*");
 });
