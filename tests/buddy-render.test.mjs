@@ -142,6 +142,18 @@ test("an email link is only made from something shaped like an address", () => {
   assert.equal(emailHref("a@b@c"), null);
 });
 
+test("an email with a lone surrogate stays text and the card still shows", () => {
+  assert.equal(emailHref("\ud800@example.com"), null);
+  assert.equal(emailHref("sam@exa\udc00mple.com"), null);
+  const doc = render(encode({ v: 1, i: "x", n: "Sam", e: "\ud800@example.com", d: 3 }));
+  assert.equal(doc.byId.card.hidden, false);
+  assert.deepEqual(rows(doc), [
+    ["Email", "\ud800@example.com"],
+    ["Dives", "3"],
+  ]);
+  assert.equal(linkIn(doc, "Email"), undefined);
+});
+
 test("a phone or email that cannot be a link stays text", () => {
   const doc = render(encode({ v: 1, i: "x", n: "Sam", p: "call me", e: "not an email" }));
   assert.deepEqual(rows(doc), [

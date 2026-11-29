@@ -31,11 +31,17 @@ export function phoneHref(phone) {
 const EMAIL = /^[^\s@?&#<>"]+@[^\s@?&#<>"]+\.[^\s@?&#<>"]+$/;
 
 // A mailto: link for an email address; null when the text is not shaped
-// like one.
+// like one. A lone surrogate (JSON can carry "\ud800") passes the shape
+// check but makes encodeURIComponent throw, which would stop the page before
+// it shows the card, so that address stays text too.
 export function emailHref(email) {
   if (!EMAIL.test(email)) return null;
   const [local, domain] = email.split("@");
-  return `mailto:${encodeURIComponent(local)}@${encodeURIComponent(domain)}`;
+  try {
+    return `mailto:${encodeURIComponent(local)}@${encodeURIComponent(domain)}`;
+  } catch {
+    return null;
+  }
 }
 
 // [label, value, href] rows for the fields the card carries, href null for
