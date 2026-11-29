@@ -51,7 +51,9 @@
         <dl class="spec spec--stacked" id="spec"></dl>
         <div class="certs" id="certs" hidden>
           <h2>Certifications</h2>
-          <ul id="certList"></ul>
+          <!-- role="list": Safari drops a list's semantics once list-style is
+               none, and VoiceOver then loses the count and list navigation. -->
+          <ul id="certList" role="list"></ul>
         </div>
         <p>To add them as a buddy, scan the code or tap the tag with Submersion.</p>
         <div class="actions">

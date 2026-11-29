@@ -46,6 +46,12 @@ test("a long name wraps instead of running off a phone's screen", () => {
   assert.match(css, /\.buddy-title\s*\{[^}]*overflow-wrap:\s*anywhere/);
 });
 
+test("the certification list stays a list for VoiceOver", () => {
+  // .certs ul sets list-style: none, after which Safari no longer exposes it
+  // as a list unless the role says so.
+  assert.match(html, /<ul id="certList" role="list">/);
+});
+
 test("b.html stays out of search results and sends no referrer", () => {
   assert.match(html, /<meta name="robots" content="noindex" \/>/);
   assert.match(html, /<meta name="referrer" content="no-referrer" \/>/);
