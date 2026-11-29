@@ -22,8 +22,12 @@ test("iOS: the app handles /c, /g, /f and /b links", () => {
   assert.deepEqual(detail.appIDs, ["8U3RSKF42Q.app.submersion"]);
   assert.deepEqual(
     detail.components.map((c) => c["/"]),
-    ["/c", "/c/*", "/g", "/g/*", "/f", "/f/*", "/b", "/b/*"],
+    ["/c", "/c/*", "/g", "/g/*", "/f", "/f/*", "/b"],
   );
+  // The app reads only https://submersion.app/b#<card>; a bare /b, or a path
+  // under it, would open the app to nothing, so those stay with b.html.
+  const buddy = detail.components.find((c) => c["/"] === "/b");
+  assert.equal(buddy["#"], "?*");
 });
 
 test("Android: only release signing keys are trusted", () => {
