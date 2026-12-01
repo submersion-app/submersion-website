@@ -2,14 +2,14 @@
   "watermarks": {
     "appStore": {
       "lastReviewId": 14611913679,
-      "sweptAt": "2026-11-01"
+      "sweptAt": "2026-12-01"
     },
     "github": {
-      "since": "2026-11-01T13:03:31Z"
+      "since": "2026-12-01T14:07:35Z"
     },
     "scubaboard": {
-      "lastPostId": 10846682,
-      "sweptAt": "2026-11-01"
+      "lastPostId": 10861825,
+      "sweptAt": "2026-12-01"
     }
   },
   "reports": [
@@ -1068,6 +1068,19 @@
     },
     {
       "model": "shearwater-perdix-2",
+      "platform": "android",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": null,
+      "date": "2026-11-11",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4332#issuecomment-6792673319",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Two dives downloaded, slower than with the maker's own app"
+    },
+    {
+      "model": "shearwater-perdix-2",
       "platform": "ios",
       "transport": "bluetooth",
       "outcome": "caveats",
@@ -1081,6 +1094,19 @@
     },
     {
       "model": "shearwater-perdix-2",
+      "platform": "linux",
+      "transport": "bluetooth",
+      "outcome": "fails",
+      "appVersion": "1.8.4",
+      "date": "2026-11-15",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4575",
+      "sourceRef": null,
+      "fixedIn": "1.8.5",
+      "note": "Linked up but download failed before BlueZ finished resolving services"
+    },
+    {
+      "model": "shearwater-perdix-2",
       "platform": "windows",
       "transport": "bluetooth",
       "outcome": "works",
@@ -1091,6 +1117,32 @@
       "sourceRef": null,
       "fixedIn": null,
       "note": "Downloaded dives on Windows from a debug build; only platform thread warnings in the console"
+    },
+    {
+      "model": "shearwater-perdix-2",
+      "platform": "windows",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": "1.8.4",
+      "date": "2026-11-01",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4086#issuecomment-6562602412",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Scan and download worked on Windows before the threading change"
+    },
+    {
+      "model": "shearwater-perdix-2",
+      "platform": "windows",
+      "transport": "bluetooth",
+      "outcome": "caveats",
+      "appVersion": "1.8.4",
+      "date": "2026-11-01",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4087",
+      "sourceRef": null,
+      "fixedIn": "1.8.4",
+      "note": "First download worked, but a direct reconnect after restart failed on a stale address"
     },
     {
       "model": "shearwater-perdix-3",
@@ -1575,6 +1627,19 @@
     },
     {
       "model": "shearwater-petrel-2",
+      "platform": "ios",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": null,
+      "date": "2026-11-03",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4094#issuecomment-6598680268",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Downloads from the computer work fine on iPhone"
+    },
+    {
+      "model": "shearwater-petrel-2",
       "platform": "windows",
       "transport": "bluetooth",
       "outcome": "fails",
@@ -1809,6 +1874,19 @@
     },
     {
       "model": "shearwater-teric",
+      "platform": "android",
+      "transport": "bluetooth",
+      "outcome": "caveats",
+      "appVersion": "1.8.3",
+      "date": "2026-11-04",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4208",
+      "sourceRef": null,
+      "fixedIn": "1.8.4",
+      "note": "Dives downloaded but the measured surface pressure was not imported"
+    },
+    {
+      "model": "shearwater-teric",
       "platform": "ios",
       "transport": "bluetooth",
       "outcome": "works",
@@ -1858,6 +1936,45 @@
       "sourceRef": null,
       "fixedIn": null,
       "note": "Reported through the form"
+    },
+    {
+      "model": "shearwater-teric",
+      "platform": "macos",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": "1.8.4",
+      "date": "2026-11-01",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/2614#issuecomment-6561969400",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Maintainer timed test: 18 dives downloaded at about 10 seconds per dive"
+    },
+    {
+      "model": "shearwater-teric",
+      "platform": "macos",
+      "transport": "bluetooth",
+      "outcome": "caveats",
+      "appVersion": "1.8.4",
+      "date": "2026-11-08",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4333",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Downloaded 101 dives, but no surface intervals were filled in"
+    },
+    {
+      "model": "shearwater-teric",
+      "platform": "macos",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": "1.8.5",
+      "date": "2026-11-11",
+      "source": "github-pr",
+      "url": "https://github.com/submersion-app/submersion/pull/4424#issuecomment-6789107326",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Maintainer test build: 15 dives downloaded at about 10 seconds per dive"
     },
     {
       "model": "shearwater-teric",
