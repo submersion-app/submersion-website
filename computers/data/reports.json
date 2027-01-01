@@ -816,9 +816,8 @@
       "source": "github-issue",
       "url": "https://github.com/submersion-app/submersion/issues/5879",
       "sourceRef": null,
-      "fixedIn": "unreleased",
-      "note": "The whole app crashed partway through the USB download",
-      "fixedBy": 5919
+      "fixedIn": "1.8.9",
+      "note": "The whole app crashed partway through the USB download"
     },
     {
       "model": "mares-smart",
@@ -830,9 +829,8 @@
       "source": "github-issue",
       "url": "https://github.com/submersion-app/submersion/issues/5879#issuecomment-7863228723",
       "sourceRef": null,
-      "fixedIn": "unreleased",
-      "note": "Download completed once clock sync was turned off, avoiding the crash",
-      "fixedBy": 5919
+      "fixedIn": "1.8.9",
+      "note": "Download completed once clock sync was turned off, avoiding the crash"
     },
     {
       "model": "oceanic-vt-4-1",
@@ -1377,9 +1375,8 @@
       "source": "github-issue",
       "url": "https://github.com/submersion-app/submersion/issues/5877",
       "sourceRef": null,
-      "fixedIn": "unreleased",
-      "note": "Dives downloaded, but the computer was saved as an original Perdix with a firmware mismatch",
-      "fixedBy": 5897
+      "fixedIn": "1.8.9",
+      "note": "Dives downloaded, but the computer was saved as an original Perdix with a firmware mismatch"
     },
     {
       "model": "shearwater-perdix-ai",
