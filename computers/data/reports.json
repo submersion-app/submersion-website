@@ -353,6 +353,32 @@
     },
     {
       "model": "halcyon-symbios-handset",
+      "platform": "ios",
+      "transport": "bluetooth",
+      "outcome": "caveats",
+      "appVersion": "1.8.3",
+      "date": "2026-11-27",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5064",
+      "sourceRef": null,
+      "fixedIn": "1.8.9",
+      "note": "Dives downloaded, but every programmed gas came in as a cylinder, even those turned off"
+    },
+    {
+      "model": "halcyon-symbios-handset",
+      "platform": "ios",
+      "transport": "bluetooth",
+      "outcome": "fails",
+      "appVersion": "1.8.7.9885",
+      "date": "2026-12-01",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5276",
+      "sourceRef": null,
+      "fixedIn": "1.8.8",
+      "note": "Handset found, but the download stopped at a varying percentage and never finished"
+    },
+    {
+      "model": "halcyon-symbios-handset",
       "platform": "macos",
       "transport": "bluetooth",
       "outcome": "fails",
