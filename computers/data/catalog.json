@@ -1,8 +1,8 @@
 {
   "generatedFrom": {
-    "appCommit": "72786b70aac316bb993718f6fa97b99d5a165eb2",
-    "libdcCommit": "ce206237d3da0abaa2e43443a8d6aa0550c88d19",
-    "generatedAt": "2026-12-01T14:10:19Z"
+    "appCommit": "f049d67f167ddb37a1723cfc7920f89ed8e940b0",
+    "libdcCommit": "fe6c66e0b683366c9e2e8e02206087e28fa88c29",
+    "generatedAt": "2027-01-01T14:05:49Z"
   },
   "models": [
     {

@@ -5,11 +5,11 @@
       "sweptAt": "2026-12-01"
     },
     "github": {
-      "since": "2026-12-01T14:07:35Z"
+      "since": "2027-01-01T14:03:22Z"
     },
     "scubaboard": {
-      "lastPostId": 10861825,
-      "sweptAt": "2026-12-01"
+      "lastPostId": 10876592,
+      "sweptAt": "2027-01-01"
     }
   },
   "reports": [
@@ -560,6 +560,19 @@
       "note": "Downloaded about 28 dives over a trip, then a later download failed with an unsupported command error"
     },
     {
+      "model": "mares-genius",
+      "platform": "android",
+      "transport": "bluetooth",
+      "outcome": "fails",
+      "appVersion": "1.8.6",
+      "date": "2026-12-03",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5294",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Recognised as a Mares Smart and the Bluetooth download froze at a few percent"
+    },
+    {
       "model": "mares-puck-pro",
       "platform": "android",
       "transport": "usb",
@@ -766,6 +779,34 @@
       "sourceRef": null,
       "fixedIn": null,
       "note": "Connection was intermittent and slow and sometimes dropped mid transfer; worked better on a newer BT adapter"
+    },
+    {
+      "model": "mares-smart",
+      "platform": "macos",
+      "transport": "usb",
+      "outcome": "fails",
+      "appVersion": "1.8.8",
+      "date": "2026-12-18",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5879",
+      "sourceRef": null,
+      "fixedIn": "unreleased",
+      "note": "The whole app crashed partway through the USB download",
+      "fixedBy": 5919
+    },
+    {
+      "model": "mares-smart",
+      "platform": "macos",
+      "transport": "usb",
+      "outcome": "caveats",
+      "appVersion": null,
+      "date": "2026-12-19",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5879#issuecomment-7863228723",
+      "sourceRef": null,
+      "fixedIn": "unreleased",
+      "note": "Download completed once clock sync was turned off, avoiding the crash",
+      "fixedBy": 5919
     },
     {
       "model": "ratio-idive-color-deep",
@@ -1289,6 +1330,20 @@
     },
     {
       "model": "shearwater-perdix-ai",
+      "platform": "macos",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": "1.8.8",
+      "date": "2026-12-18",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5877",
+      "sourceRef": null,
+      "fixedIn": "unreleased",
+      "note": "Dives downloaded, but the computer was saved as an original Perdix with a firmware mismatch",
+      "fixedBy": 5897
+    },
+    {
+      "model": "shearwater-perdix-ai",
       "platform": "windows",
       "transport": "bluetooth",
       "outcome": "fails",
@@ -1403,6 +1458,19 @@
       "sourceRef": null,
       "fixedIn": null,
       "note": "Downloaded three new dives on iPhone; only a home screen refresh problem afterwards"
+    },
+    {
+      "model": "shearwater-peregrine",
+      "platform": "macos",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": "1.8.8",
+      "date": "2026-12-20",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5961",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Imported about 100 dives with no problems, some merged as a second computer"
     },
     {
       "model": "shearwater-peregrine",
@@ -2040,6 +2108,19 @@
       "sourceRef": null,
       "fixedIn": null,
       "note": "Download crashes after two dives on Windows 11"
+    },
+    {
+      "model": "shearwater-tern-tx",
+      "platform": "ios",
+      "transport": "bluetooth",
+      "outcome": "works",
+      "appVersion": "1.8.7",
+      "date": "2026-12-19",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/5932",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Downloaded 25 dives over several imports with no problems"
     },
     {
       "model": "suunto-eon-core",
