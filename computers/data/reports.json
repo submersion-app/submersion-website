@@ -809,6 +809,19 @@
       "fixedBy": 5919
     },
     {
+      "model": "oceanic-vt-4-1",
+      "platform": "macos",
+      "transport": "usb",
+      "outcome": "works",
+      "appVersion": "1.8.4.8354",
+      "date": "2026-11-21",
+      "source": "github-issue",
+      "url": "https://github.com/submersion-app/submersion/issues/4837",
+      "sourceRef": null,
+      "fixedIn": null,
+      "note": "Reported through the form"
+    },
+    {
       "model": "ratio-idive-color-deep",
       "platform": "windows",
       "transport": "usb",
