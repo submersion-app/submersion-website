@@ -42,8 +42,14 @@ body is Markdown: each field is a `### <label>` heading followed by the answer
 it:
 
 - `model`: the catalog id at the start of "Dive computer" (the text before the
-  first space). If it is not a catalog id, the report goes to `unmapped` with
-  the whole answer.
+  first space). If that is not a catalog id, the diver typed a name: compare
+  the whole answer with the `vendor` and `product` of every entry in the
+  catalog's `models`, written together ("Halcyon Symbios Handset"). Ignore
+  only upper and lower case, spaces and hyphens, and use the id when exactly
+  one entry is equal, so "Oceanic VT4.1" gives `oceanic-vt-4-1`. Every other
+  character counts: "Divesoft Freedom+" is not "Divesoft Freedom". A
+  misspelling, a missing vendor or a partial name is not equal either. Without
+  an equal entry, the report goes to `unmapped` with the whole answer.
 - `platform`: the "Platform" answer, lowercased (`iOS` gives `ios`).
 - `transport`: "Connection", `Bluetooth` gives `bluetooth`, `USB` gives `usb`.
 - `outcome`: "What happened", `Downloaded dives` gives `works`,
