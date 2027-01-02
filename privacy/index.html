@@ -249,9 +249,9 @@
             <p><strong>Removing a report.</strong> "Remove" under "My reports" deletes the report from your device and its key from the service at once. To stop abuse, the service keeps the link between the issue and the installation ID's hash for up to 30 more days. The public text stays on GitHub. To have it removed, write to privacy@submersion.app and include the issue number.</p>
             <p><strong>Children.</strong> If you are under 16, you may need a parent's consent to send a report. The age depends on your country. See also <a href="#children">Children</a>.</p>
             <h2 id="health-data">Health Data</h2>
-            <p>On iOS, Submersion can optionally read dive workout data from Apple HealthKit. This data is:</p>
+            <p>On iOS, Submersion can optionally read dive workout data from Apple HealthKit and write Submersion-created dive workouts with active energy. This data is:</p>
             <ul>
-              <li><strong>Read-only:</strong> Submersion reads existing dive workouts but does not write to HealthKit</li>
+              <li><strong>Scoped:</strong> Submersion reads existing dive workouts and, when the diver enables export, writes only its own underwater-diving workout and active energy records</li>
               <li><strong>Never transmitted off device:</strong> HealthKit data stays on your device</li>
               <li><strong>Never shared with third parties</strong></li>
             </ul>
